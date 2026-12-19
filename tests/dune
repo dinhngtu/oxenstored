@@ -38,4 +38,4 @@
  (modes native)
  (name standalone_server)
  (modules standalone_server)
- (libraries xenstored_test_support))
+ (libraries unix xenstored_test_support))

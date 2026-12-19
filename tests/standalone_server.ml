@@ -1,4 +1,11 @@
 let () =
+  (* Supply the standalone default before Xenstored parses the command line. *)
+  if Array.length Sys.argv < 2 || Sys.argv.(1) <> "--no-domain-init" then
+    let args = Array.sub Sys.argv 1 (Array.length Sys.argv - 1) in
+    Unix.execv Sys.executable_name
+      (Array.append [|Sys.argv.(0); "--no-domain-init"|] args)
+
+let () =
   let main_loop, _store, _cons, _domains = Xenstored.main () in
   let exception Stop in
   let quit = ref false in
