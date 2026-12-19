@@ -15,12 +15,27 @@
  (libraries evtchn_mock unix)
  (wrapped false))
 
+(library
+ (name xenstored_test_support)
+ (modules
+  (:standard \ syslog unix_activations_minimal eventchn configure xenstored_main
+    unit_tests standalone_server))
+ (wrapped false)
+ ; The Gnt mock uses unsafe_stub from the production C archive.
+ (foreign_archives ../gnt/xengnt_stubs)
+ (c_library_flags -lxengnttab)
+ (libraries unix syslog systemd xenbus xenmmap evtchn_mock evtchn_unix_mock
+            dynlink))
+
 (test
  (modes native)
  (name unit_tests)
- (modules (:standard \ syslog unix_activations_minimal eventchn))
+ (modules unit_tests)
  (package oxenstored)
- (libraries unix syslog alcotest fmt
-            systemd xengnt xenbus xenmmap
-            evtchn_mock evtchn_unix_mock
-            xsd_glue dynlink dune-site dune-site.plugins))
+ (libraries unix alcotest fmt xenbus xenmmap xenstored_test_support))
+
+(executable
+ (modes native)
+ (name standalone_server)
+ (modules standalone_server)
+ (libraries xenstored_test_support))
